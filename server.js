@@ -1,12 +1,6 @@
 const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
 
 const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-    cors: { origin: "*", methods: ["GET", "POST"] }
-});
 
 app.use(express.json());
 app.use(express.static('public'));
@@ -58,13 +52,7 @@ app.post('/api/admin/toggle-ban', (req, res) => {
     res.json({ success: true, user });
 });
 
-// Socket.io
-io.on('connection', (socket) => {
-    console.log('Connected:', socket.id);
-    socket.on('disconnect', () => console.log('Disconnected:', socket.id));
-});
-
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+app.listen(PORT, () => {
     console.log(`🚀 MehdiGame on http://localhost:${PORT}`);
 });

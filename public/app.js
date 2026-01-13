@@ -817,4 +817,4 @@ function updateLeaderboard() {
     }
 }
 
-
+console.log('🎮 MehdiGame loaded - Ready to play!');
