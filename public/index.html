@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MehdiGame | Tic-Tac-Toe Extreme</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #a78bfa;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f1f5f9;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1a1a2e, #16213e, #0f3460);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 0%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body.light-mode {
+            background: linear-gradient(-45deg, #f8fafc, #f1f5f9, #e0f2fe, #f0f9ff);
+            color: #1f2937;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.5; }
+            50% { transform: translateY(-30px) translateX(30px); opacity: 1; }
+        }
+
+        @keyframes brandGlow {
+            0%, 100% { text-shadow: 0 0 20px rgba(124, 58, 237, 0.5), 0 0 40px rgba(124, 58, 237, 0.3); }
+            50% { text-shadow: 0 0 30px rgba(124, 58, 237, 0.8), 0 0 60px rgba(124, 58, 237, 0.6); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .section {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(30px);
+            border-bottom: 1.5px solid rgba(124, 58, 237, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4, #f59e0b, #7c3aed);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brandGlow 4s ease-in-out infinite;
+            letter-spacing: -0.5px;
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(124, 58, 237, 0.25);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass:hover {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Buttons */
+        .btn-neon {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 32px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            position: relative;
+            overflow: hidden;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-neon:hover::before {
+            left: 100%;
+        }
+
+        .btn-neon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.6);
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+        }
+
+        .btn-neon:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-neon {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary-neon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.6);
+            background: linear-gradient(135deg, #0891b2, #06b6d4);
+        }
+
+        .btn-outline-neon {
+            background: transparent;
+            color: #a78bfa;
+            font-weight: 600;
+            border: 2px solid rgba(124, 58, 237, 0.5);
+            border-radius: 12px;
+            padding: 11px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline-neon:hover {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: #a78bfa;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        /* Game Board */
+        .cell {
+            background: rgba(124, 58, 237, 0.08);
+            border: 2px solid rgba(124, 58, 237, 0.3);
+            border-radius: 14px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .cell:hover {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: rgba(124, 58, 237, 0.6);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3), inset 0 0 20px rgba(124, 58, 237, 0.1);
+            transform: scale(1.05);
+        }
+
+        .cell:hover::before {
+            opacity: 1;
+        }
+
+        .cell:active {
+            transform: scale(0.95);
+        }
+
+        .neon-x {
+            color: #14b8a6;
+            text-shadow: 0 0 15px #14b8a6, 0 0 30px #14b8a6;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .neon-o {
+            color: #f43f5e;
+            text-shadow: 0 0 15px #f43f5e, 0 0 30px #f43f5e;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* Input Styling */
+        .input-custom {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1.5px solid rgba(124, 58, 237, 0.3);
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .input-custom:focus {
+            outline: none;
+            border-color: rgba(124, 58, 237, 0.8);
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 25px rgba(124, 58, 237, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-custom::placeholder {
+            color: rgba(226, 232, 240, 0.5);
+        }
+
+        /* Cards and Containers */
+        .card-modern {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1.5px solid rgba(124, 58, 237, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .card-modern:hover {
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .card-modern:hover::before {
+            left: 100%;
+        }
+
+        /* Profile Avatar */
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 0 40px rgba(124, 58, 237, 0.4), 0 0 80px rgba(6, 182, 212, 0.2);
+            border: 3px solid rgba(124, 58, 237, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            background: rgba(30, 41, 59, 0.3);
+            border-left: 4px solid rgba(124, 58, 237, 0.6);
+            padding: 16px 20px;
+            margin: 10px 0;
+            border-radius: 12px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(30, 41, 59, 0.6);
+            border-left-color: rgba(124, 58, 237, 1);
+            transform: translateX(8px);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.2);
+        }
+
+        .leaderboard-item.top1 {
+            border-left-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        .leaderboard-item.top2 {
+            border-left-color: #d1d5db;
+        }
+
+        .leaderboard-item.top3 {
+            border-left-color: #f97316;
+        }
+
+        .medal {
+            font-size: 1.8rem;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 50%;
+            border: 2px solid rgba(124, 58, 237, 0.4);
+        }
+
+        .medal.top1 {
+            background: rgba(251, 191, 36, 0.2);
+            border-color: #fbbf24;
+        }
+
+        .medal.top2 {
+            background: rgba(209, 213, 219, 0.2);
+            border-color: #d1d5db;
+        }
+
+        .medal.top3 {
+            background: rgba(249, 115, 22, 0.2);
+            border-color: #f97316;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .pvp-info {
+            background: rgba(124, 58, 237, 0.1);
+            border-left: 3px solid #7c3aed;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .pvp-info:hover {
+            background: rgba(124, 58, 237, 0.15);
+            transform: translateX(4px);
+        }
+
+        /* Tabs */
+        .tab-button {
+            background: rgba(124, 58, 237, 0.1);
+            border: 1.5px solid rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            padding: 11px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .tab-button:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        /* Icon Box */
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s;
+        }
+
+        .icon-box:hover {
+            transform: translateY(-3px) rotate(5deg);
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.5);
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1.5px solid rgba(124, 58, 237, 0.2);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 12px 40px rgba(124, 58, 237, 0.2);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card h3 {
+            color: #a78bfa;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .stat-card .number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4, #f59e0b);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Status Indicators */
+        .status-online {
+            color: #10b981;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-online::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-offline {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Light Mode Adjustments */
+        .light-mode .glass {
+            background: rgba(241, 245, 249, 0.6);
+            border-color: rgba(168, 85, 247, 0.2);
+        }
+
+        .light-mode .glass:hover {
+            background: rgba(241, 245, 249, 0.8);
+        }
+
+        .light-mode .input-custom {
+            background: rgba(241, 245, 249, 0.7);
+            color: #0f172a;
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        .light-mode .cell {
+            background: rgba(168, 85, 247, 0.08);
+            border-color: rgba(168, 85, 247, 0.2);
+            color: #0f172a;
+        }
+
+        .light-mode .card-modern {
+            background: rgba(241, 245, 249, 0.5);
+        }
+
+        .light-mode .leaderboard-item {
+            background: rgba(241, 245, 249, 0.4);
+            color: #0f172a;
+        }
+
+        /* Responsive */
+        @media (max-width: 767px) {
+            .navbar-brand { font-size: 1.4rem; }
+            .btn-neon { padding: 11px 22px; font-size: 0.85rem; }
+            .cell { font-size: 1.8rem; min-height: 80px; }
+            .section { padding: 15px; }
+            .stat-card { padding: 16px 12px; }
+            .stat-card .number { font-size: 1.8rem; }
+        }
+
+        /* Hidden Elements */
+        .hidden { display: none !important; }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: slideInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .fade-in:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar-custom shadow-lg">
+        <div class="container-fluid px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-gamepad text-2xl text-purple-400"></i>
+                    <span class="navbar-brand">MehdiGame</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="user-info" class="text-sm font-semibold hidden sm:block"></div>
+                    <div id="profile-link" class="hidden">
+                        <button class="btn-secondary-neon" onclick="showSection('profile-section')">
+                            <i class="fas fa-user mr-2"></i>Profile
+                        </button>
+                    </div>
+                    <div id="logout-link" class="hidden">
+                        <button class="btn-outline-neon" onclick="logout()">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                    <div id="admin-btn-container"></div>
+                    <button class="btn-outline-neon" onclick="toggleDarkMode()">
+                        <i id="theme-icon" class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-8 px-4 relative z-10">
+        <!-- Auth Section -->
+        <div id="auth-section" class="section fade-in max-w-md mx-auto">
+            <div class="card-modern">
+                <h1 class="text-3xl font-bold text-center mb-8">
+                    <i class="fas fa-sign-in-alt text-purple-400 mr-2"></i>Welcome to MehdiGame
+                </h1>
+
+                <div class="flex gap-2 mb-6">
+                    <button class="tab-button active" onclick="switchAuthTab('login')">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                    </button>
+                    <button class="tab-button" onclick="switchAuthTab('register')">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                </div>
+
+                <!-- Login Tab -->
+                <div id="login-form" class="fade-in">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold mb-2">
+                            <i class="fas fa-user text-cyan-400 mr-2"></i>Your Name
+                        </label>
+                        <input type="text" id="user-name" placeholder="Enter your name" class="input-custom w-full">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold mb-2">
+                            <i class="fas fa-envelope text-cyan-400 mr-2"></i>Email Address
+                        </label>
+                        <input type="email" id="user-email" placeholder="your@email.com" class="input-custom w-full">
+                    </div>
+                    <button class="btn-neon w-full" onclick="login()">
+                        <i class="fas fa-arrow-right mr-2"></i>Sign In to Game
+                    </button>
+                    <div class="mt-4 text-center text-sm text-gray-400">
+                        <p>🎮 New player? Create an account above</p>
+                    </div>
+                </div>
+
+                <!-- Register Tab -->
+                <div id="register-form" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold mb-2">
+                            <i class="fas fa-user text-cyan-400 mr-2"></i>Your Name
+                        </label>
+                        <input type="text" id="register-name" placeholder="Choose your name" class="input-custom w-full">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold mb-2">
+                            <i class="fas fa-envelope text-cyan-400 mr-2"></i>Email Address
+                        </label>
+                        <input type="email" id="register-email" placeholder="your@email.com" class="input-custom w-full">
+                    </div>
+                    <button class="btn-neon w-full" onclick="register()">
+                        <i class="fas fa-user-check mr-2"></i>Create Account
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Selection Section -->
+        <div id="game-selection-section" class="section hidden max-w-4xl mx-auto">
+            <div class="mb-8 text-center">
+                <h2 class="text-4xl font-bold mb-2">
+                    <i class="fas fa-chess text-yellow-400 mr-2"></i>Choose Your Game Mode
+                </h2>
+                <p class="text-gray-400">Select how you want to play</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- vs AI -->
+                <div class="card-modern cursor-pointer hover:scale-105 transition" onclick="startGame()">
+                    <div class="text-center mb-4">
+                        <div class="icon-box mx-auto mb-4">
+                            <i class="fas fa-robot text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">vs AI</h3>
+                    </div>
+                    <p class="text-gray-400 text-center mb-4">Challenge the computer with different difficulty levels</p>
+                    <div class="space-y-2">
+                        <button class="btn-neon w-full text-sm" onclick="startGame('easy')">
+                            Easy <i class="fas fa-leaf ml-1"></i>
+                        </button>
+                        <button class="btn-neon w-full text-sm" onclick="startGame('medium')">
+                            Medium <i class="fas fa-fire ml-1"></i>
+                        </button>
+                        <button class="btn-neon w-full text-sm" onclick="startGame('hard')">
+                            Hard <i class="fas fa-skull ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Local PvP -->
+                <div class="card-modern cursor-pointer hover:scale-105 transition" onclick="startLocalPvP()">
+                    <div class="text-center mb-4">
+                        <div class="icon-box mx-auto mb-4">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">Local PvP</h3>
+                    </div>
+                    <p class="text-gray-400 text-center mb-4">Play with a friend on the same device</p>
+                    <div class="pvp-info">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        2 Players on 1 Screen
+                    </div>
+                    <button class="btn-secondary-neon w-full" onclick="startLocalPvP()">
+                        Start Game <i class="fas fa-play ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- Leaderboard -->
+                <div class="card-modern cursor-pointer hover:scale-105 transition" onclick="showSection('leaderboard-section')">
+                    <div class="text-center mb-4">
+                        <div class="icon-box mx-auto mb-4">
+                            <i class="fas fa-trophy text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">Leaderboard</h3>
+                    </div>
+                    <p class="text-gray-400 text-center mb-4">See global rankings and top players</p>
+                    <button class="btn-secondary-neon w-full" onclick="showSection('leaderboard-section')">
+                        View Rankings <i class="fas fa-chart-line ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <button class="btn-outline-neon w-full" onclick="showSection('settings-section')">
+                    <i class="fas fa-cog mr-2"></i>Settings
+                </button>
+                <button class="btn-outline-neon w-full" onclick="showSection('profile-section')">
+                    <i class="fas fa-user mr-2"></i>Profile
+                </button>
+                <button class="btn-outline-neon w-full" onclick="logout()">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Section -->
+        <div id="game-section" class="section hidden max-w-2xl mx-auto">
+            <div class="card-modern mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-center flex-1">
+                        <h2 class="text-2xl font-bold"><i class="fas fa-gamepad mr-2 text-purple-400"></i>Game</h2>
+                        <p id="status-message" class="text-sm text-gray-400">Get ready!</p>
+                    </div>
+                    <button class="btn-outline-neon" onclick="resetGame()">
+                        <i class="fas fa-redo mr-1"></i>Reset
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-900/20 to-cyan-900/20 p-4 rounded-xl mb-6">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="cell" onclick="cellClick(0)"><span id="cell-0"></span></div>
+                        <div class="cell" onclick="cellClick(1)"><span id="cell-1"></span></div>
+                        <div class="cell" onclick="cellClick(2)"><span id="cell-2"></span></div>
+                        <div class="cell" onclick="cellClick(3)"><span id="cell-3"></span></div>
+                        <div class="cell" onclick="cellClick(4)"><span id="cell-4"></span></div>
+                        <div class="cell" onclick="cellClick(5)"><span id="cell-5"></span></div>
+                        <div class="cell" onclick="cellClick(6)"><span id="cell-6"></span></div>
+                        <div class="cell" onclick="cellClick(7)"><span id="cell-7"></span></div>
+                        <div class="cell" onclick="cellClick(8)"><span id="cell-8"></span></div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button class="btn-neon flex-1" onclick="showSection('game-selection-section')">
+                        <i class="fas fa-arrow-left mr-2"></i>Back
+                    </button>
+                    <button class="btn-secondary-neon flex-1" onclick="resetGame()">
+                        <i class="fas fa-redo mr-2"></i>New Game
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="section hidden max-w-2xl mx-auto">
+            <div class="card-modern">
+                <h2 class="text-2xl font-bold mb-6"><i class="fas fa-sliders-h text-yellow-400 mr-2"></i>Settings</h2>
+
+                <div class="space-y-4 mb-6">
+                    <div class="bg-purple-900/20 p-4 rounded-xl">
+                        <label class="flex items-center">
+                            <i class="fas fa-volume-up text-cyan-400 mr-3"></i>
+                            <span class="flex-1">Sound Effects</span>
+                            <input type="checkbox" id="sound-effects" class="w-5 h-5" onchange="toggleSoundEffects()">
+                        </label>
+                    </div>
+
+                    <div class="bg-purple-900/20 p-4 rounded-xl">
+                        <label class="flex items-center">
+                            <i class="fas fa-music text-cyan-400 mr-3"></i>
+                            <span class="flex-1">Background Music</span>
+                            <input type="checkbox" id="background-music" class="w-5 h-5" onchange="toggleBackgroundMusic()">
+                        </label>
+                    </div>
+
+                    <div class="bg-purple-900/20 p-4 rounded-xl">
+                        <label class="block mb-2">
+                            <i class="fas fa-volume-mute text-cyan-400 mr-2"></i>Master Volume
+                        </label>
+                        <input type="range" id="master-volume" min="0" max="100" value="70" class="w-full" onchange="updateMasterVolume()">
+                    </div>
+
+                    <div class="bg-purple-900/20 p-4 rounded-xl">
+                        <label class="block mb-2">
+                            <i class="fas fa-tachometer-alt text-cyan-400 mr-2"></i>Game Speed
+                        </label>
+                        <select id="game-speed" class="input-custom w-full" onchange="updateGameSpeed()">
+                            <option value="slow">Slow</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="fast">Fast</option>
+                            <option value="extreme">Extreme</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-neon w-full" onclick="showSection('game-selection-section')">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile-section" class="section hidden max-w-2xl mx-auto">
+            <div class="card-modern">
+                <div class="text-center mb-8">
+                    <div class="profile-avatar mx-auto mb-4">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2 id="profile-name" class="text-2xl font-bold mb-2">Player</h2>
+                    <p id="profile-email" class="text-gray-400"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="stat-card">
+                        <h3>Wins</h3>
+                        <p class="number" id="stat-wins">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Losses</h3>
+                        <p class="number" id="stat-losses">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Draws</h3>
+                        <p class="number" id="stat-draws">0</p>
+                    </div>
+                </div>
+
+                <div class="mb-6 p-4 bg-purple-900/20 rounded-xl">
+                    <label class="block text-sm font-semibold mb-2">
+                        <i class="fas fa-globe text-cyan-400 mr-2"></i>Language Preference
+                    </label>
+                    <select id="language-select" class="input-custom w-full" onchange="changeLanguagePreference(this.value)">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                    </select>
+                </div>
+
+                <button class="btn-neon w-full" onclick="showSection('game-selection-section')">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div id="leaderboard-section" class="section hidden max-w-2xl mx-auto">
+            <div class="card-modern">
+                <h2 class="text-2xl font-bold mb-6 text-center">
+                    <i class="fas fa-trophy text-yellow-400 mr-2"></i>Global Leaderboard
+                </h2>
+
+                <div id="leaderboard-list" class="mb-6">
+                    <p class="text-center text-gray-400">Loading leaderboard...</p>
+                </div>
+
+                <button class="btn-neon w-full" onclick="showSection('game-selection-section')">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin-section" class="section hidden max-w-4xl mx-auto">
+            <div class="card-modern">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-shield-alt text-red-400 mr-2"></i>Admin Dashboard
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <p class="number" id="stat-users">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Online Now</h3>
+                        <p class="number" id="stat-online">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Banned Users</h3>
+                        <p class="number" id="stat-banned">0</p>
+                    </div>
+                </div>
+
+                <div id="users-list" class="space-y-2 mb-6">
+                    <p class="text-center text-gray-400">Loading users...</p>
+                </div>
+
+                <button class="btn-neon w-full" onclick="showSection('game-selection-section')">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="i18n.js"></script>
+    <script src="sound-manager.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

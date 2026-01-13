@@ -1,0 +1,54 @@
+{
+  "effects": {
+    "click": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.6,
+      "description": "Click sound for buttons"
+    },
+    "move": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.7,
+      "description": "Game move sound"
+    },
+    "win": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.8,
+      "description": "Victory sound"
+    },
+    "lose": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.7,
+      "description": "Defeat sound"
+    },
+    "draw": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.65,
+      "description": "Draw sound"
+    },
+    "notification": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.5,
+      "description": "Notification sound"
+    },
+    "timer": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.4,
+      "description": "Timer countdown"
+    }
+  },
+  "music": {
+    "background": {
+      "url": "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==",
+      "volume": 0.3,
+      "loop": true,
+      "description": "Background game music"
+    }
+  },
+  "settings": {
+    "enableEffects": true,
+    "enableMusic": true,
+    "masterVolume": 1.0,
+    "effectsVolume": 0.7,
+    "musicVolume": 0.3
+  }
+}
